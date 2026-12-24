@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brain Quest</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:linear-gradient(140deg,#101827,#18354a);color:#f5f7fb;font-family:system-ui,sans-serif}
+main{width:min(100%,520px);padding:24px;border-radius:22px;background:#1b2940;border:1px solid #40536b;box-shadow:0 18px 50px #0006}
+h1{margin:0 0 5px}.sub,.small{color:#b8c7d9}.top{display:flex;justify-content:space-between;margin:22px 0 12px;color:#c6d4e4}
+.bar{height:8px;background:#34465e;border-radius:20px;overflow:hidden;margin-bottom:22px}#progress{height:100%;background:#67e8c2;width:0}
+#question{font-size:1.25rem;line-height:1.45}#answers{display:grid;gap:10px}
+button{font:inherit;padding:13px 15px;border-radius:13px;border:1px solid #52647b;background:#253750;color:white;text-align:left;cursor:pointer}
+button:disabled{cursor:default;opacity:.95}.correct{background:#14543f;border-color:#67e8c2}.wrong{background:#63313b;border-color:#ff9aa8}
+#feedback{min-height:28px;color:#d5e6f5}#next{width:100%;text-align:center;background:#67e8c2;color:#10251f;border:0;font-weight:700;margin-top:8px}#next:disabled{opacity:.4}
+.small{text-align:center;font-size:.85rem;margin:18px 0 0}
+</style>
+</head>
+<body><main>
+<h1>🧠 Brain Quest</h1><p class="sub">Quick puzzles to challenge your thinking.</p>
+<div class="top"><span id="counter"></span><span id="score"></span></div><div class="bar"><div id="progress"></div></div>
+<p id="question"></p><div id="answers"></div><p id="feedback" aria-live="polite"></p>
+<button id="next" disabled>Next question →</button><p class="small">Think carefully. Have fun!</p>
+</main>
+<script>
+const quiz=[
+{q:"What number comes next: 2, 4, 8, 16, …?",a:["18","24","32","30"],c:2,w:"Each number is doubled."},
+{q:"I have keys but no locks, and space but no room. What am I?",a:["A map","A keyboard","A house","A piano"],c:1,w:"A keyboard has keys and a space bar."},
+{q:"Which one does not belong?",a:["Triangle","Square","Circle","Cube"],c:3,w:"A cube is 3D; the others are 2D."},
+{q:"If yesterday was Monday, what day is tomorrow?",a:["Tuesday","Wednesday","Thursday","Sunday"],c:1,w:"Today is Tuesday, so tomorrow is Wednesday."},
+{q:"A farmer has 5 cows. All but 2 walk away. How many remain?",a:["2","3","5","0"],c:0,w:"'All but 2' means 2 remain."}
+];
+let n=0,score=0,done=false;
+const el=id=>document.getElementById(id);
+function render(){
+ done=false;const q=quiz[n];el("counter").textContent=`Question ${n+1} of ${quiz.length}`;el("score").textContent=`Score: ${score}`;
+ el("progress").style.width=`${n/quiz.length*100}%`;el("question").textContent=q.q;el("feedback").textContent="";el("answers").innerHTML="";
+ q.a.forEach((v,i)=>{const b=document.createElement("button");b.textContent=v;b.onclick=()=>answer(i);el("answers").appendChild(b)});
+ el("next").disabled=true;el("next").textContent=n===quiz.length-1?"See results":"Next question →";
+}
+function answer(i){
+ if(done)return;done=true;const q=quiz[n];[...el("answers").children].forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add("correct");else if(j===i)b.classList.add("wrong")});
+ if(i===q.c){score++;el("feedback").textContent="Correct! "+q.w}else el("feedback").textContent="Not quite. "+q.w;
+ el("score").textContent=`Score: ${score}`;el("next").disabled=false;
+}
+el("next").onclick=()=>{
+ if(!done)return;n++;
+ if(n<quiz.length)render();else{
+ el("counter").textContent="Challenge complete";el("progress").style.width="100%";
+ el("question").textContent=`You scored ${score} out of ${quiz.length}!`;el("answers").innerHTML="";
+ el("feedback").textContent=score===quiz.length?"Perfect score! Brilliant work.":"Great effort! Play again and beat your score.";
+ el("next").textContent="Play again";el("next").disabled=false;el("next").onclick=()=>{n=0;score=0;el("next").onclick=null;render()};
+ }
+};render();
+</script></body></html>
